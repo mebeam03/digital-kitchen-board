@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ba232c">
+  <title>Digital Kitchen Ticket Board</title>
+  <style>
+    :root {
+      --brand-red: #ba232c;
+      --brand-red-dark: #96191f;
+      --brand-gold: #e6b45f;
+      --forest: #25211f;
+      --forest-2: #43352f;
+      --ink: #2f2925;
+      --muted: #70635c;
+      --cream: #f7efe3;
+      --paper: #fffdfa;
+      --sage: #f9e8d5;
+      --sage-2: #e6b45f;
+      --line: #e5d7c6;
+      --coral: #ae2025;
+      --coral-soft: #fff0eb;
+      --amber: #a76d1b;
+      --amber-soft: #fff3db;
+      --blue: #76523f;
+      --blue-soft: #f5e8da;
+      --shadow: 0 10px 28px rgba(64, 35, 21, 0.085);
+      --heading-font: "Arial Black", Impact, "Franklin Gothic Heavy", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Trebuchet MS", Arial, Helvetica, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid #e6b45f;
+      outline-offset: 2px;
+    }
+    .shell { max-width: 1540px; margin: 0 auto; padding: 0 28px 48px; }
+
+    .masthead {
+      background: var(--brand-red);
+      color: #fff;
+      border-bottom: 5px solid var(--brand-gold);
+    }
+    .masthead-inner {
+      max-width: 1596px;
+      margin: 0 auto;
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-icon {
+      background: #fff1dc;
+      color: var(--brand-red);
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      font-family: var(--heading-font);
+      font-weight: 900;
+      font-size: 27px;
+      letter-spacing: -1px;
+      border-radius: 50%;
+      border: 2px solid #f7d89a;
+    }
+    .brand-kicker {
+      color: #ffe7d3;
+      font-size: 10px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      font-weight: 800;
+    }
+    .brand-title {
+      font-family: var(--heading-font);
+      font-size: 24px;
+      line-height: 1.13;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .012em;
+    }
+    .mast-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .button {
+      border: 1px solid transparent;
+      min-height: 40px;
+      padding: 9px 14px;
+      font-weight: 760;
+      font-size: 12px;
+      letter-spacing: .015em;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      transition: background .15s, transform .15s, border-color .15s;
+      border-radius: 3px;
+    }
+    .button:hover { transform: translateY(-1px); }
+    .button-primary { background: var(--brand-red); color: #fff; }
+    .button-primary:hover { background: var(--brand-red-dark); }
+    .button-light { background: #fff4e6; color: var(--brand-red-dark); }
+    .button-light:hover { background: #ffe3c7; }
+    .button-outline { border-color: #d7b7a4; background: #fffdfa; color: var(--brand-red-dark); }
+    .button-outline:hover { background: #fff0e3; }
+    .button-warning { background: var(--coral); color: #fff; }
+    .button-warning:hover { background: #923b30; }
+    .button-small { min-height: 34px; padding: 7px 10px; font-size: 11px; }
+    .button-quiet { background: transparent; color: var(--muted); border-color: var(--line); }
+    .button-quiet:hover { background: #fff0e2; color: var(--forest); }
+
+    .intro { padding: 20px 0 14px; display: flex; justify-content: flex-end; }
+    .intro-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin-bottom: 20px; }
+    .metric {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--sage-2);
+      padding: 17px 18px;
+      box-shadow: var(--shadow);
+    }
+    .metric.alert { border-top-color: #d78370; }
+    .metric.ready { border-top-color: #4f9372; }
+    .metric .label { color: var(--muted); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+    .metric .value { font-family: var(--heading-font); font-size: 30px; font-weight: 900; letter-spacing: -.02em; color: var(--forest); line-height: 1.2; margin-top: 5px; font-variant-numeric: tabular-nums; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .toolbar-left { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      border: 1px solid var(--line);
+      color: var(--muted);
+      background: #fff;
+      border-radius: 4px;
+      padding: 8px 11px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .chip.active { background: var(--brand-red); border-color: var(--brand-red); color: #fff; }
+    .chip:hover:not(.active) { border-color: #a6c2a9; color: var(--forest); }
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 0 12px;
+      min-height: 39px;
+      min-width: 250px;
+    }
+    .search span { color: #728777; }
+    .search input { border: 0; outline: 0; width: 100%; font-size: 12px; background: transparent; color: var(--ink); }
+    .attention-toggle { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; color: #704b39; font-size: 11px; }
+    .attention-toggle input { accent-color: var(--coral); width: 15px; height: 15px; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 14px; }
+    .section-heading h2 { font-family: var(--heading-font); font-size: 18px; color: var(--forest); text-transform: uppercase; letter-spacing: .025em; margin: 0; }
+
+    .board-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); align-items: start; gap: 12px; }
+    .lane {
+      border: 1px solid var(--line);
+      background: #f0e6d8;
+      min-height: 260px;
+      padding: 10px;
+      border-radius: 7px;
+    }
+    .lane[data-stage="new"] { background: #f1e8dc; }
+    .lane[data-stage="making"] { background: #f7e8d2; }
+    .lane[data-stage="oven"] { background: #f7e3c5; }
+    .lane[data-stage="ready"] { background: #e8eee2; }
+    .lane-heading { display: flex; align-items: center; justify-content: space-between; padding: 8px 6px 14px; gap: 8px; }
+    .lane-title { display: flex; align-items: center; gap: 8px; color: var(--forest); font-family: var(--heading-font); font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: .015em; }
+    .lane-index {
+      width: 23px; height: 23px; display: grid; place-items: center;
+      background: var(--brand-red); color: #fff; border-radius: 3px; font-size: 11px;
+    }
+    .lane-count { border: 1px solid #dbc5ab; background: #fffdfa; color: var(--forest); border-radius: 3px; min-width: 26px; padding: 2px 7px; text-align: center; font-size: 12px; font-weight: 900; }
+    .ticket-list { display: grid; gap: 10px; }
+    .ticket {
+      background: #fff;
+      border: 1px solid #e2d6c8;
+      border-left: 4px solid var(--brand-gold);
+      box-shadow: 0 4px 14px rgba(64,35,21,.06);
+      border-radius: 3px;
+      padding: 12px;
+    }
+    .ticket.overdue { border-left-color: var(--coral); }
+    .ticket.changed { box-shadow: inset 0 0 0 1px #e49c8a, 0 4px 14px rgba(64,35,21,.06); }
+    .ticket.ready-ticket { border-left-color: #4f9372; }
+    .ticket-top { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; }
+    .ticket-id { color: var(--forest); font-family: var(--heading-font); font-size: 16px; font-weight: 900; letter-spacing: .01em; }
+    .ticket-source { margin-top: 2px; color: var(--muted); font-size: 10px; font-weight: 700; }
+    .tag { background: var(--sage); color: var(--forest); border: 1px solid #e9cfb2; border-radius: 3px; font-size: 9px; padding: 5px 6px; font-weight: 850; text-transform: uppercase; letter-spacing: .035em; white-space: nowrap; }
+    .tag.delivery { background: var(--blue-soft); color: var(--blue); border-color: #dce6f1; }
+    .tag.dine-in { background: #f2ebdf; color: #765b40; border-color: #e6d7c1; }
+    .ticket-time { display: flex; justify-content: space-between; gap: 8px; margin: 12px 0 10px; color: var(--muted); font-size: 10px; font-weight: 700; }
+    .countdown { color: #4e765b; font-variant-numeric: tabular-nums; }
+    .countdown.late { color: var(--coral); font-weight: 900; }
+    .ticket-items { margin: 0; padding-left: 17px; color: var(--ink); font-weight: 650; font-size: 12px; line-height: 1.55; }
+    .ticket-note { background: #fff6e8; border-left: 2px solid #dcb879; padding: 7px 9px; font-size: 11px; color: #735c45; margin: 10px 0 0; }
+    .change-alert { margin-top: 11px; border: 1px solid #e6aba0; background: var(--coral-soft); color: #8a3b30; border-radius: 3px; padding: 9px; }
+    .change-alert strong { display: block; text-transform: uppercase; font-size: 10px; letter-spacing: .065em; }
+    .change-alert span { display: block; font-size: 11px; margin-top: 4px; }
+    .handoff-note { font-size: 11px; background: #e9f5e8; color: #3f694b; padding: 8px 9px; margin-top: 10px; }
+    .ticket-actions { display: grid; gap: 6px; margin-top: 12px; }
+    .secondary-actions { display: flex; justify-content: space-between; gap: 6px; }
+    .empty {
+      padding: 27px 10px;
+      color: #9a8572;
+      border: 1px dashed #d6c4af;
+      background: rgba(255,255,255,.5);
+      font-size: 11px;
+      text-align: center;
+      border-radius: 3px;
+    }
+
+    .dialog {
+      border: 0;
+      border-radius: 9px;
+      padding: 0;
+      width: min(590px,calc(100% - 30px));
+      max-height: min(90vh,850px);
+      box-shadow: 0 25px 85px rgba(18,39,28,.35);
+      color: var(--ink);
+      background: #fff;
+    }
+    .dialog::backdrop { background: rgba(11,32,23,.62); }
+    .dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--brand-red); color: #fff; padding: 18px 22px; }
+    .dialog-head h2 { font-family: var(--heading-font); font-size: 20px; text-transform: uppercase; margin: 0; }
+    .dialog-close { background: transparent; border: 1px solid #efa1a3; color: #fff; font-size: 22px; width: 34px; height: 34px; border-radius: 3px; }
+    .dialog-body { padding: 20px 22px 23px; display: grid; gap: 14px; }
+    .field-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+    .field { display: grid; gap: 5px; }
+    .field label { color: var(--forest); font-weight: 800; font-size: 11px; }
+    .field input, .field select, .field textarea { width: 100%; background: #fff; border: 1px solid #cbd9c9; border-radius: 4px; padding: 9px 10px; color: var(--ink); }
+    .field textarea { min-height: 92px; resize: vertical; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--line); padding-top: 13px; }
+    #toast { position: fixed; bottom: 19px; right: 19px; background: var(--forest); color: #fff; box-shadow: 0 12px 30px #241b1536; padding: 12px 17px; max-width: 300px; z-index: 10; border-left: 4px solid var(--brand-gold); font-size: 12px; }
+    #toast[hidden] { display: none; }
+    .screenreader { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+
+    @media(max-width: 1120px) {
+      .board-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    }
+    @media(max-width: 720px) {
+      .masthead-inner { flex-direction: column; align-items: stretch; padding: 13px 16px; }
+      .shell { padding: 0 12px 35px; }
+      .mast-actions { justify-content: space-between; }
+      .metrics { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+      .metric { padding: 12px; }
+      .board-grid { grid-template-columns: 1fr; }
+      .toolbar { align-items: stretch; }
+      .toolbar-left { gap: 5px; }
+      .chip { padding: 7px 9px; }
+      .search { width: 100%; min-width: 0; }
+      .field-grid { grid-template-columns: 1fr; }
+      .section-heading { align-items: start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">B</div>
+        <div>
+          <div class="brand-kicker">Bearno's Pizza</div>
+          <div class="brand-title">Kitchen Ticket Board</div>
+        </div>
+      </div>
+      <div class="mast-actions">
+        <button type="button" class="button button-light" id="newOrderButton">+ New Order</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro">
+      <div class="intro-controls">
+        <button class="button button-outline" id="simulateChangeButton" type="button">✎ Change Alert</button>
+        <button class="button button-quiet" id="resetButton" type="button">↺ Reset</button>
+      </div>
+    </section>
+
+    <section class="metrics" aria-label="Order summary">
+      <div class="metric"><div class="label">Open</div><div class="value" id="openCount">0</div></div>
+      <div class="metric alert"><div class="label">Attention</div><div class="value" id="attentionCount">0</div></div>
+      <div class="metric ready"><div class="label">Ready</div><div class="value" id="readyCount">0</div></div>
+      <div class="metric"><div class="label">Completed</div><div class="value" id="doneCount">0</div></div>
+    </section>
+
+    <section aria-labelledby="boardHeading">
+      <div class="section-heading">
+        <h2 id="boardHeading">Order Queue</h2>
+      </div>
+      <div class="toolbar">
+        <div class="toolbar-left" role="group" aria-label="Filter by order type">
+          <button class="chip active" type="button" data-filter="all" aria-pressed="true">All</button>
+          <button class="chip" type="button" data-filter="Delivery" aria-pressed="false">Delivery</button>
+          <button class="chip" type="button" data-filter="Carryout" aria-pressed="false">Carryout</button>
+          <button class="chip" type="button" data-filter="Dine-in" aria-pressed="false">Dine-in</button>
+        </div>
+        <div class="toolbar-left">
+          <label class="attention-toggle"><input type="checkbox" id="attentionOnly"> Attention</label>
+          <label class="search"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Search tickets" aria-label="Search orders"></label>
+        </div>
+      </div>
+      <div class="board-grid" id="board"></div>
+    </section>
+
+  </main>
+
+  <dialog id="orderDialog" class="dialog" aria-labelledby="dialogHeading">
+    <div class="dialog-head">
+      <h2 id="dialogHeading">New Order</h2>
+      <button class="dialog-close" type="button" id="closeDialog" aria-label="Close dialog">×</button>
+    </div>
+    <form id="orderForm" class="dialog-body">
+      <input type="hidden" name="editId" id="editId">
+      <div class="field-grid">
+        <div class="field">
+          <label for="channelField">Channel</label>
+          <select id="channelField" name="channel">
+            <option>Phone</option><option>Website</option><option>Uber Eats</option><option>DoorDash</option><option>Grubhub</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="serviceField">Type</label>
+          <select id="serviceField" name="service">
+            <option>Delivery</option><option>Carryout</option><option>Dine-in</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="itemsField">Items</label>
+        <textarea id="itemsField" name="items" required maxlength="800" placeholder="1 × Large Pepperoni&#10;1 × Breadsticks"></textarea>
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label for="targetField">Target (min)</label>
+          <input id="targetField" name="target" type="number" min="10" max="180" value="35" required>
+        </div>
+        <div class="field">
+          <label for="noteField">Note</label>
+          <input id="noteField" name="note" type="text" maxlength="160" placeholder="Extra sauce on side">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="button button-quiet" id="cancelDialog">Cancel</button>
+        <button type="submit" class="button button-primary" id="saveOrderButton">Add Order</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+
+  <script>
+    (function () {
+      'use strict';
+      var STAGES = [
+        {key: 'new', label: 'New', action: 'Start Making'},
+        {key: 'making', label: 'Make Line', action: 'Send to Oven'},
+        {key: 'oven', label: 'Oven', action: 'Mark Ready'},
+        {key: 'ready', label: 'Ready', action: 'Hand Off'}
+      ];
+      var STORAGE_KEY = 'kitchen-ticket-demo-v1';
+      var now = Date.now();
+      var freshDemo = [
+        {id:'KT-1042',channel:'Phone',service:'Delivery',items:['1 × Large Supreme','1 × Breadsticks'],note:'No mushrooms',stage:'new',minsAgo:11,target:40,revision:1,changePending:false},
+        {id:'KT-1043',channel:'Website',service:'Carryout',items:['1 × Medium Cheese','1 × Garden Salad'],note:'',stage:'new',minsAgo:5,target:30,revision:1,changePending:false},
+        {id:'KT-1044',channel:'Uber Eats',service:'Delivery',items:['2 × Personal Pizzas','1 × Wings (12 pcs)'],note:'Updated: no onions on either pizza',stage:'making',minsAgo:19,target:38,revision:2,changePending:true},
+        {id:'KT-1045',channel:'DoorDash',service:'Delivery',items:['1 × Large Pepperoni','1 × Cheesy Bread'],note:'',stage:'oven',minsAgo:26,target:32,revision:1,changePending:false},
+        {id:'KT-1046',channel:'Phone',service:'Carryout',items:['1 × Large Sausage','1 × Garlic Bread'],note:'Extra crispy crust',stage:'oven',minsAgo:22,target:36,revision:2,changePending:true},
+        {id:'KT-1047',channel:'Grubhub',service:'Delivery',items:['1 × Medium Veggie','1 × Dessert'],note:'',stage:'ready',minsAgo:37,target:33,revision:1,changePending:false},
+        {id:'KT-1048',channel:'Website',service:'Dine-in',items:['1 × Small Cheese','2 × Soft Drinks'],note:'Table 4',stage:'ready',minsAgo:18,target:28,revision:1,changePending:false},
+        {id:'KT-1049',channel:'Phone',service:'Delivery',items:['2 × Large Pepperoni','1 × Wings (6 pcs)'],note:'Ring bell at delivery',stage:'making',minsAgo:14,target:42,revision:1,changePending:false}
+      ];
+      function initializeOrders() {
+        return freshDemo.map(function (item) {
+          return {
+            id: item.id, channel: item.channel, service: item.service, items: item.items,
+            note: item.note, stage: item.stage, createdAt: now - item.minsAgo * 60000,
+            target: item.target, revision: item.revision, changePending: item.changePending,
+            changeMessage: item.changePending ? 'Review updated order.' : '',
+            completedAt: null
+          };
+        });
+      }
+      function readSaved() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          var parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed) || !parsed.every(function (o) {
+            return o && typeof o.id === 'string' && Array.isArray(o.items) &&
+              typeof o.stage === 'string' && typeof o.createdAt === 'number';
+          })) return null;
+          return parsed;
+        } catch (error) { return null; }
+      }
+      var orders = readSaved() || initializeOrders();
+      var filter = 'all';
+      var search = '';
+      var attentionOnly = false;
+      var toastTimeout;
+      var board = document.getElementById('board');
+      var dialog = document.getElementById('orderDialog');
+      var form = document.getElementById('orderForm');
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, function (char) {
+          return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char];
+        });
+      }
+      function save() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(orders)); } catch (error) { /* Storage optional. */ }
+      }
+      function minutesElapsed(order) { return Math.max(0, Math.floor((Date.now() - order.createdAt) / 60000)); }
+      function minutesRemaining(order) { return Math.ceil((order.createdAt + order.target * 60000 - Date.now()) / 60000); }
+      function isLate(order) { return minutesRemaining(order) < 0 && order.stage !== 'done'; }
+      function needsAttention(order) { return order.changePending || isLate(order); }
+      function handoffText(order) {
+        if (order.service === 'Delivery') return 'Driver pickup';
+        if (order.service === 'Carryout') return 'Customer pickup';
+        return 'Serve table';
+      }
+      function toast(message) {
+        var element = document.getElementById('toast');
+        element.textContent = message;
+        element.hidden = false;
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(function () { element.hidden = true; }, 3500);
+      }
+      function timerMarkup(order) {
+        var remaining = minutesRemaining(order);
+        if (order.stage === 'ready' && remaining >= 0) return '<span class="countdown">Ready</span>';
+        if (remaining < 0) return '<span class="countdown late">' + Math.abs(remaining) + ' min late</span>';
+        return '<span class="countdown">' + remaining + ' min left</span>';
+      }
+      function orderCard(order) {
+        var stageIndex = STAGES.findIndex(function (s) { return s.key === order.stage; });
+        var stage = STAGES[stageIndex];
+        var tagClass = order.service.toLowerCase().replace(' ','-');
+        var items = order.items.map(function (item) { return '<li>' + escapeHtml(item) + '</li>'; }).join('');
+        var alert = order.changePending ?
+          '<div class="change-alert"><strong>⚠ Change pending · Rev ' + order.revision + '</strong><span>' + escapeHtml(order.changeMessage || 'Review update.') + '</span></div>' : '';
+        var note = order.note ? '<div class="ticket-note"><strong>Note:</strong> ' + escapeHtml(order.note) + '</div>' : '';
+        var handoff = order.stage === 'ready' ? '<div class="handoff-note">' + escapeHtml(handoffText(order)) + '</div>' : '';
+        var primary = order.changePending ?
+          '<button class="button button-warning" type="button" data-action="ack" data-id="' + escapeHtml(order.id) + '">✓ Acknowledge</button>' :
+          '<button class="button button-primary" type="button" data-action="advance" data-id="' + escapeHtml(order.id) + '">' + stage.action + ' →</button>';
+        var back = stageIndex > 0 ?
+          '<button class="button button-quiet button-small" type="button" data-action="back" data-id="' + escapeHtml(order.id) + '">← Back</button>' : '<span></span>';
+        var classes = 'ticket' + (isLate(order) ? ' overdue' : '') + (order.changePending ? ' changed' : '') + (order.stage === 'ready' ? ' ready-ticket' : '');
+        return '<article class="' + classes + '" aria-label="Ticket ' + escapeHtml(order.id) + '">' +
+          '<div class="ticket-top"><div><div class="ticket-id">' + escapeHtml(order.id) + '</div><div class="ticket-source">' + escapeHtml(order.channel) + ' · rev ' + order.revision + '</div></div>' +
+          '<span class="tag ' + tagClass + '">' + escapeHtml(order.service) + '</span></div>' +
+          '<div class="ticket-time"><span>' + minutesElapsed(order) + ' min</span>' + timerMarkup(order) + '</div>' +
+          '<ul class="ticket-items">' + items + '</ul>' + note + alert + handoff +
+          '<div class="ticket-actions">' + primary +
+          '<div class="secondary-actions">' + back +
+          '<button class="button button-quiet button-small" type="button" data-action="edit" data-id="' + escapeHtml(order.id) + '">Edit ✎</button></div></div></article>';
+      }
+      function matches(order) {
+        if (order.stage === 'done') return false;
+        if (filter !== 'all' && order.service !== filter) return false;
+        if (attentionOnly && !needsAttention(order)) return false;
+        if (search) {
+          var haystack = [order.id,order.channel,order.service,order.note].concat(order.items).join(' ').toLowerCase();
+          if (haystack.indexOf(search) === -1) return false;
+        }
+        return true;
+      }
+      function render() {
+        var open = orders.filter(function (o) { return o.stage !== 'done'; });
+        document.getElementById('openCount').textContent = open.length;
+        document.getElementById('attentionCount').textContent = open.filter(needsAttention).length;
+        document.getElementById('readyCount').textContent = open.filter(function (o) { return o.stage === 'ready'; }).length;
+        document.getElementById('doneCount').textContent = orders.length - open.length;
+        var shown = orders.filter(matches);
+        board.innerHTML = STAGES.map(function (stage, index) {
+          var stageOrders = shown.filter(function (o) { return o.stage === stage.key; });
+          stageOrders.sort(function (a,b) { return a.createdAt - b.createdAt; });
+          return '<section class="lane" data-stage="' + stage.key + '" aria-label="' + stage.label + ' column">' +
+            '<div class="lane-heading"><div class="lane-title"><span class="lane-index">' + (index+1) + '</span>' + stage.label + '</div><span class="lane-count">' + stageOrders.length + '</span></div>' +
+            '<div class="ticket-list">' + (stageOrders.length ? stageOrders.map(orderCard).join('') :
+            '<div class="empty">No tickets</div>') + '</div></section>';
+        }).join('');
+      }
+      function getOrder(id) { return orders.find(function (o) { return o.id === id; }); }
+      function act(action,id) {
+        var order = getOrder(id);
+        if (!order) return;
+        var index = STAGES.findIndex(function (s) { return s.key === order.stage; });
+        if (action === 'edit') { openDialog(order); return; }
+        if (action === 'ack') {
+          order.changePending = false;
+          order.changeMessage = '';
+          toast(order.id + ' · Acknowledged');
+        } else if (action === 'advance') {
+          if (order.changePending) { toast('Acknowledge change first'); return; }
+          if (index < STAGES.length - 1) {
+            order.stage = STAGES[index+1].key;
+            toast(order.id + ' · ' + STAGES[index+1].label);
+          } else {
+            order.stage = 'done';
+            order.completedAt = Date.now();
+            toast(order.id + ' · Completed');
+          }
+        } else if (action === 'back' && index > 0) {
+          order.stage = STAGES[index-1].key;
+          toast(order.id + ' · ' + STAGES[index-1].label);
+        }
+        save();
+        render();
+      }
+      function openDialog(order) {
+        form.reset();
+        document.getElementById('editId').value = order ? order.id : '';
+        document.getElementById('dialogHeading').textContent = order ? 'Edit Ticket ' + order.id : 'New Order';
+        document.getElementById('saveOrderButton').textContent = order ? 'Save Changes' : 'Add Order';
+        document.getElementById('channelField').value = order ? order.channel : 'Phone';
+        document.getElementById('serviceField').value = order ? order.service : 'Delivery';
+        document.getElementById('itemsField').value = order ? order.items.join('\n') : '';
+        document.getElementById('targetField').value = order ? order.target : 35;
+        document.getElementById('noteField').value = order ? order.note : '';
+        if (typeof dialog.showModal === 'function') dialog.showModal();
+      }
+      function newId() {
+        var max = orders.reduce(function (current,order) {
+          var parsed = parseInt(order.id.split('-')[1],10);
+          return Number.isFinite(parsed) ? Math.max(current,parsed) : current;
+        },1049);
+        return 'KT-' + (max+1);
+      }
+      board.addEventListener('click',function (event) {
+        var button = event.target.closest('button[data-action]');
+        if (!button) return;
+        act(button.dataset.action,button.dataset.id);
+      });
+      document.querySelectorAll('[data-filter]').forEach(function (button) {
+        button.addEventListener('click',function () {
+          filter = button.dataset.filter;
+          document.querySelectorAll('[data-filter]').forEach(function (other) {
+            var active = other === button;
+            other.classList.toggle('active',active);
+            other.setAttribute('aria-pressed',active ? 'true' : 'false');
+          });
+          render();
+        });
+      });
+      document.getElementById('searchInput').addEventListener('input',function (event) {
+        search = event.target.value.trim().toLowerCase();
+        render();
+      });
+      document.getElementById('attentionOnly').addEventListener('change',function (event) {
+        attentionOnly = event.target.checked;
+        render();
+      });
+      document.getElementById('newOrderButton').addEventListener('click',function () { openDialog(null); });
+      document.getElementById('closeDialog').addEventListener('click',function () { dialog.close(); });
+      document.getElementById('cancelDialog').addEventListener('click',function () { dialog.close(); });
+      document.getElementById('simulateChangeButton').addEventListener('click',function () {
+        var order = orders.find(function (o) { return o.stage === 'making' && !o.changePending; }) ||
+          orders.find(function (o) { return o.stage === 'oven' && !o.changePending; }) ||
+          orders.find(function (o) { return o.stage !== 'done' && !o.changePending; });
+        if (!order) { toast('All changes pending'); return; }
+        order.note = order.note ? order.note + ' · Extra sauce requested' : 'Extra sauce requested';
+        order.revision += 1;
+        order.changePending = true;
+        order.changeMessage = 'Extra sauce requested';
+        save(); render(); toast('Change flagged on ' + order.id);
+      });
+      document.getElementById('resetButton').addEventListener('click',function () {
+        if (!window.confirm('Reset board? Changes will be lost.')) return;
+        now = Date.now();
+        orders = initializeOrders();
+        save(); render(); toast('Board reset');
+      });
+      form.addEventListener('submit',function (event) {
+        event.preventDefault();
+        var id = document.getElementById('editId').value;
+        var lines = document.getElementById('itemsField').value.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+        var target = Number(document.getElementById('targetField').value);
+        if (!lines.length) { toast('Add at least one order item.'); return; }
+        if (!Number.isFinite(target) || target < 10 || target > 180) { toast('Enter a target from 10 to 180 minutes.'); return; }
+        var changes = {
+          channel:document.getElementById('channelField').value,
+          service:document.getElementById('serviceField').value,
+          items:lines,
+          note:document.getElementById('noteField').value.trim(),
+          target:target
+        };
+        if (id) {
+          var existing = getOrder(id);
+          if (!existing) return;
+          var changed = existing.channel !== changes.channel || existing.service !== changes.service ||
+            existing.items.join('\n') !== changes.items.join('\n') || existing.note !== changes.note || existing.target !== changes.target;
+          Object.assign(existing,changes);
+          if (changed) {
+            existing.revision += 1;
+            existing.changePending = existing.stage !== 'new';
+            existing.changeMessage = existing.changePending ? 'Review updated order.' : '';
+            toast(existing.changePending ? 'Change pending' : 'Ticket updated');
+          } else { toast('No changes to save'); }
+        } else {
+          var newOrder = Object.assign({
+            id:newId(),stage:'new',createdAt:Date.now(),revision:1,
+            changePending:false,changeMessage:'',completedAt:null
+          },changes);
+          orders.unshift(newOrder);
+          toast(newOrder.id + ' · New');
+        }
+        save(); render(); dialog.close();
+      });
+      render();
+      setInterval(render,30000);
+    }());
+  </script>
+</body>
+</html>
